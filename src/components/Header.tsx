@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppView } from '../types';
 import { LayoutGrid, Shield, Zap, Hexagon, ChevronDown, Bot, Key } from 'lucide-react';
+import { motion } from 'motion/react';
 
 interface HeaderProps {
   currentView: AppView;
@@ -45,19 +46,25 @@ export function Header({ currentView, onViewChange, activeAgentName, onToggleDra
         <div className="flex items-center gap-6">
           {/* App Launcher / Navigation Switcher */}
           <div className="relative">
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-sm font-medium hover:bg-white/10 transition-colors border border-white/10"
             >
               <LayoutGrid className="h-4 w-4 text-slate-400" />
-              <span className="text-slate-200">App Launcher</span>
+              <span className="text-slate-200">Ecosystem Switcher</span>
               <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${isMenuOpen ? 'rotate-180' : ''}`} />
-            </button>
+            </motion.button>
 
             {isMenuOpen && (
-              <div className="absolute left-0 mt-2 w-80 rounded-xl border border-white/10 bg-slate-900/95 p-2 shadow-2xl backdrop-blur-xl">
+              <motion.div 
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="absolute left-0 mt-2 w-80 rounded-xl border border-white/10 bg-slate-900/95 p-2 shadow-2xl backdrop-blur-xl"
+              >
                 <div className="mb-2 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Unified Ecosystem
+                  Dragon9 Ecosystem Master Hub
                 </div>
                 <div className="flex flex-col gap-1">
                   {apps.map((app) => {
@@ -90,7 +97,7 @@ export function Header({ currentView, onViewChange, activeAgentName, onToggleDra
                     );
                   })}
                 </div>
-              </div>
+              </motion.div>
             )}
           </div>
 
@@ -104,36 +111,44 @@ export function Header({ currentView, onViewChange, activeAgentName, onToggleDra
 
         {/* Right Side Tools */}
         <div className="flex items-center gap-4">
-          {currentView === 'revenue_engine' && activeAgentName && (
-            <div className="flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 shadow-[0_0_15px_rgba(16,185,129,0.15)]">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          {activeAgentName && (
+            <div className="flex items-center gap-2 rounded-full border border-indigo-500/40 bg-indigo-500/10 px-4 py-1.5 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.8)]"></span>
               </span>
-              <span className="text-xs font-medium text-emerald-300">
+              <span className="text-xs font-medium text-indigo-300 tracking-wide">
                 Active Copilot: {activeAgentName}
               </span>
             </div>
           )}
           
-          <button 
+          <motion.button 
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
             onClick={onToggleDrawer}
-            className="flex items-center gap-2 h-9 px-3 rounded-lg bg-indigo-500/10 text-sm font-medium text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/20 transition-colors"
+            className="flex items-center gap-2 h-9 px-3 rounded-lg bg-indigo-500/10 text-sm font-medium text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/20 transition-colors shadow-[0_0_10px_rgba(99,102,241,0.1)] hover:shadow-[0_0_15px_rgba(99,102,241,0.2)]"
           >
             <Bot className="h-4 w-4" />
             <span className="hidden sm:inline">Agent Roster</span>
-          </button>
+          </motion.button>
           
-          <button 
+          <motion.button 
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
             onClick={onOpenSettings}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-slate-300 border border-white/10 hover:bg-slate-700 transition-colors"
             title="Commercial Licensing & API Keys"
           >
             <Key className="h-4 w-4" />
-          </button>
-          <button className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-sm font-medium text-slate-300 border border-white/10 hover:bg-slate-700 transition-colors">
+          </motion.button>
+          <motion.button 
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-sm font-medium text-slate-300 border border-white/10 hover:bg-slate-700 transition-colors"
+          >
             U
-          </button>
+          </motion.button>
         </div>
       </div>
     </header>

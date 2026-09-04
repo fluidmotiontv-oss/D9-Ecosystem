@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AgentConfig, AppView } from '../types';
 import { Shield, Sparkles, Save, ArrowRight, Download, Upload, FileCode2 } from 'lucide-react';
+import { motion } from 'motion/react';
 
 interface AegisGeneratorProps {
   onLaunchRevenueEngine: () => void;
@@ -225,14 +226,16 @@ export function AegisGenerator({ onLaunchRevenueEngine, editingAgent, onSaveProf
             </div>
 
             <div className="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <button
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={handleSave}
                 disabled={!agent.name || !agent.persona}
                 className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_15px_rgba(99,102,241,0.2)]"
               >
                 <Save className="h-4 w-4" />
                 {isSaved ? 'Profile Saved!' : 'Save Agent Profile'}
-              </button>
+              </motion.button>
 
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <input
@@ -242,22 +245,28 @@ export function AegisGenerator({ onLaunchRevenueEngine, editingAgent, onSaveProf
                   onChange={handleFileChange}
                   className="hidden"
                 />
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={handleImportClick}
                   className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-medium transition-colors border border-white/10"
                 >
                   <Upload className="h-4 w-4" />
                   Import
-                </button>
-                <button
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={handleExport}
                   disabled={!agent.name}
                   className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-white/10"
                 >
                   <Download className="h-4 w-4" />
                   Export
-                </button>
-                <button
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={handleExportScript}
                   disabled={!agent.name}
                   className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-white/10"
@@ -265,7 +274,7 @@ export function AegisGenerator({ onLaunchRevenueEngine, editingAgent, onSaveProf
                 >
                   <FileCode2 className="h-4 w-4" />
                   Runner
-                </button>
+                </motion.button>
               </div>
             </div>
           </div>
@@ -280,7 +289,9 @@ export function AegisGenerator({ onLaunchRevenueEngine, editingAgent, onSaveProf
               Push this agent directly into the RevenueEngine Platform for active deal analysis and copilot duties.
             </p>
 
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => {
                 handleSave();
                 onLaunchRevenueEngine();
@@ -290,7 +301,7 @@ export function AegisGenerator({ onLaunchRevenueEngine, editingAgent, onSaveProf
             >
               <span>Launch in RevenueEngine</span>
               <ArrowRight className="h-5 w-5" />
-            </button>
+            </motion.button>
           </div>
           
           <div className="rounded-2xl border border-white/5 bg-slate-900/30 p-6 shadow-xl">

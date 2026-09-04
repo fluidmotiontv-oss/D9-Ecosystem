@@ -8,6 +8,7 @@ import { AgentDrawer } from './components/AgentDrawer';
 import { SettingsModal } from './components/SettingsModal';
 import { DEFAULT_AGENTS } from './lib/agents';
 import { EcosystemSettings } from './types';
+import { motion, AnimatePresence } from 'motion/react';
 
 export default function App() {
   const [currentView, setCurrentView] = useState<AppView>('dragon9');
@@ -56,16 +57,29 @@ export default function App() {
     }
   };
 
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
   useEffect(() => {
     loadData();
 
     const handleSwap = () => loadData();
     window.addEventListener('aegis_agent_swapped', handleSwap);
+    window.addEventListener('ecosystem_state_updated', handleSwap);
     window.addEventListener('storage', loadData);
     
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePos({
+        x: e.clientX / window.innerWidth,
+        y: e.clientY / window.innerHeight,
+      });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+
     return () => {
       window.removeEventListener('aegis_agent_swapped', handleSwap);
+      window.removeEventListener('ecosystem_state_updated', handleSwap);
       window.removeEventListener('storage', loadData);
+      window.removeEventListener('mousemove', handleMouseMove);
     };
   }, []);
 
@@ -93,6 +107,7 @@ export default function App() {
   const handleActivateAgent = (agent: AgentConfig) => {
     localStorage.setItem('aegis_active_agent', JSON.stringify(agent));
     window.dispatchEvent(new Event('aegis_agent_swapped'));
+    window.dispatchEvent(new Event('ecosystem_state_updated'));
   };
 
   const handleSaveProfile = (agent: AgentConfig) => {
@@ -107,6 +122,7 @@ export default function App() {
     
     localStorage.setItem('aegis_agent_profiles', JSON.stringify(updatedProfiles));
     setProfiles(updatedProfiles);
+    window.dispatchEvent(new Event('ecosystem_state_updated'));
     
     // Auto-activate if it's new or was already the active one
     if (existingIndex < 0 || activeAgent?.id === agent.id) {
@@ -118,6 +134,7 @@ export default function App() {
     const updatedProfiles = profiles.filter(p => p.id !== id);
     localStorage.setItem('aegis_agent_profiles', JSON.stringify(updatedProfiles));
     setProfiles(updatedProfiles);
+    window.dispatchEvent(new Event('ecosystem_state_updated'));
     
     if (activeAgent?.id === id) {
       if (updatedProfiles.length > 0) {
@@ -126,6 +143,7 @@ export default function App() {
         localStorage.removeItem('aegis_active_agent');
         setActiveAgent(null);
         window.dispatchEvent(new Event('aegis_agent_swapped'));
+        window.dispatchEvent(new Event('ecosystem_state_updated'));
       }
     }
   };
@@ -145,12 +163,34 @@ export default function App() {
   const handleUpdateSettings = (newSettings: EcosystemSettings) => {
     setSettings(newSettings);
     localStorage.setItem('ecosystem_settings', JSON.stringify(newSettings));
+    window.dispatchEvent(new Event('ecosystem_state_updated'));
+  };
+
+  const transitionProps = {
+    initial: { opacity: 0, y: 15 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -15 },
+    transition: { type: "spring", mass: 0.8, stiffness: 120, damping: 14 }
   };
 
   return (
     <div className="flex flex-col min-h-screen relative overflow-hidden bg-slate-950">
-      <div className="fixed top-0 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none"></div>
-      <div className="fixed bottom-0 right-1/4 w-[500px] h-[500px] bg-emerald-500/5 rounded-full blur-[120px] pointer-events-none"></div>
+      <motion.div 
+        animate={{ 
+          x: (mousePos.x - 0.5) * 100,
+          y: (mousePos.y - 0.5) * 100
+        }}
+        transition={{ type: "spring", stiffness: 50, damping: 20 }}
+        className="fixed top-0 left-1/4 w-[500px] h-[500px] bg-indigo-500/15 rounded-full blur-[100px] pointer-events-none"
+      />
+      <motion.div 
+        animate={{ 
+          x: (mousePos.x - 0.5) * -100,
+          y: (mousePos.y - 0.5) * -100
+        }}
+        transition={{ type: "spring", stiffness: 50, damping: 20 }}
+        className="fixed bottom-0 right-1/4 w-[600px] h-[600px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"
+      />
       
       <Header 
         currentView={currentView} 
@@ -160,28 +200,38 @@ export default function App() {
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
       
-      <main className="flex-1 relative z-10">
-        {currentView === 'dragon9' && <Dragon9Gateway />}
-        
-        {currentView === 'aegis' && (
-          <AegisGenerator 
-            onLaunchRevenueEngine={() => handleViewChange('revenue_engine')}
-            editingAgent={editingAgent}
-            onSaveProfile={handleSaveProfile}
-          />
-        )}
-        
-        {currentView === 'revenue_engine' && (
-          <RevenueEngine 
-            activeAgent={activeAgent}
-            settings={settings}
-            onUpdateSettings={handleUpdateSettings}
-            onEditPersona={() => {
-              if (activeAgent) handleEditProfile(activeAgent);
-              else handleCreateNewProfile();
-            }} 
-          />
-        )}
+      <main className="flex-1 relative z-10 flex flex-col">
+        <AnimatePresence mode="wait">
+          {currentView === 'dragon9' && (
+            <motion.div key="dragon9" {...transitionProps} className="flex-1">
+              <Dragon9Gateway onLaunchEcosystem={() => handleViewChange('aegis')} />
+            </motion.div>
+          )}
+          
+          {currentView === 'aegis' && (
+            <motion.div key="aegis" {...transitionProps} className="flex-1">
+              <AegisGenerator 
+                onLaunchRevenueEngine={() => handleViewChange('revenue_engine')}
+                editingAgent={editingAgent}
+                onSaveProfile={handleSaveProfile}
+              />
+            </motion.div>
+          )}
+          
+          {currentView === 'revenue_engine' && (
+            <motion.div key="revenue_engine" {...transitionProps} className="flex-1 flex flex-col p-6">
+              <RevenueEngine 
+                activeAgent={activeAgent}
+                settings={settings}
+                onUpdateSettings={handleUpdateSettings}
+                onEditPersona={() => {
+                  if (activeAgent) handleEditProfile(activeAgent);
+                  else handleCreateNewProfile();
+                }} 
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
       <AgentDrawer 

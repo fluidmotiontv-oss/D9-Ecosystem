@@ -2,5 +2,7 @@
   "name": "Dragon9 Ecosystem",
   "description": "Unified multi-app ecosystem integrating Aegis Agent Generator, Dragon9 Gateway, and RevenueEngine AI.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

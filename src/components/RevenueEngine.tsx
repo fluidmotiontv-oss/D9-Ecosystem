@@ -313,13 +313,15 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
                     placeholder="Paste transcript or notes here..."
                     className="flex-1 bg-slate-950 border border-white/10 rounded-xl px-4 py-3 text-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all resize-none"
                   />
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={handleAnalyze}
                     disabled={!dealInput.trim() || isAnalyzing}
                     className="mt-4 w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium transition-colors disabled:opacity-50"
                   >
                     {isAnalyzing ? 'Analyzing context...' : 'Run Copilot Analysis'}
-                  </button>
+                  </motion.button>
                 </div>
 
                 <div className="flex flex-col h-full">
@@ -357,6 +359,19 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
                           </h4>
                           <p className="text-slate-300 text-sm leading-relaxed">{analysis.recommendation}</p>
                         </div>
+                        
+                        <motion.button
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => {
+                            setOutreachForm({ ...outreachForm, notes: analysis.risk });
+                            setActiveTab('outreach');
+                          }}
+                          className="w-full mt-4 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-medium transition-colors flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(99,102,241,0.2)]"
+                        >
+                          <Mail className="h-4 w-4" />
+                          Draft Outreach Sequence →
+                        </motion.button>
                       </div>
                     )}
                   </div>
@@ -447,14 +462,16 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
                     />
                   </div>
 
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={handleGenerateOutreach}
                     disabled={outreachStatus === 'generating' || !activeAgent}
                     className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(16,185,129,0.2)]"
                   >
                     <Send className="h-5 w-5" />
                     Generate Sequence with Active Copilot
-                  </button>
+                  </motion.button>
                 </div>
 
                 {/* Right: Terminal & Output */}
@@ -574,13 +591,15 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
                     {isWorkerActive ? 'System Active' : 'System Paused'}
                   </span>
                 </div>
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => setIsWorkerActive(!isWorkerActive)}
                   disabled={!activeAgent}
                   className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold transition-all ${isWorkerActive ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30' : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.3)]'}`}
                 >
                   {isWorkerActive ? <><Square className="h-4 w-4 fill-current" /> Halt Execution</> : <><Play className="h-4 w-4 fill-current" /> Engage Worker</>}
-                </button>
+                </motion.button>
               </div>
             </div>
             <div className="flex-1 p-6 bg-black/40 overflow-hidden flex flex-col">
