@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AppView, AgentConfig } from './types';
 import { Header } from './components/Header';
 import { AegisGenerator } from './components/AegisGenerator';
@@ -166,6 +166,59 @@ export default function App() {
     window.dispatchEvent(new Event('ecosystem_state_updated'));
   };
 
+  const [isWorkerActive, setIsWorkerActive] = useState(false);
+  const [workerLogs, setWorkerLogs] = useState<{id: number, text: string, type: 'info'|'action'|'success'|'error'}[]>([]);
+  const targetCompanyRef = useRef('Acme Corp');
+  const targetDealSizeRef = useRef(450000);
+
+  useEffect(() => {
+    if (!isWorkerActive || !activeAgent) return;
+    
+    let step = 0;
+    const companies = ['Acme Corp', 'Globex', 'Soylent', 'Initech', 'Umbrella Corp', 'Starlight Health'];
+    
+    const getTimestamp = () => {
+      const now = new Date();
+      return `[${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}]`;
+    };
+    
+    setWorkerLogs(prev => [...prev.slice(-40), { id: Date.now(), text: `${getTimestamp()} [WORKER INIT] Worker engine engaged for active persona: ${activeAgent.name}`, type: 'info' }]);
+
+    const interval = setInterval(() => {
+      const ts = getTimestamp();
+      
+      if (step === 0) {
+        targetCompanyRef.current = companies[Math.floor(Math.random() * companies.length)];
+        targetDealSizeRef.current = Math.floor(Math.random() * 500000) + 50000;
+        const formattedSize = targetDealSizeRef.current.toLocaleString();
+        setWorkerLogs(prev => [...prev.slice(-40), { id: Date.now(), text: `${ts} [CRM SYNC] Ingesting deal record: ${targetCompanyRef.current} ($${formattedSize}) -> Checking MEDDPICC schema...`, type: 'info' }]);
+      } else if (step === 1) {
+        setWorkerLogs(prev => [...prev.slice(-40), { id: Date.now(), text: `${ts} [RISK AUDIT] GAP DETECTED: Economic Buyer unconfirmed. Calculating mitigation strategy...`, type: 'error' }]);
+      } else if (step === 2) {
+        setWorkerLogs(prev => [...prev.slice(-40), { id: Date.now(), text: `${ts} [OUTREACH GENERATOR] ${activeAgent.name} drafting executive ROI nudge for ${targetCompanyRef.current}...`, type: 'action' }]);
+      } else if (step === 3) {
+        const revenue = Math.floor(Math.random() * (450 - 150 + 1)) + 150;
+        setWorkerLogs(prev => [...prev.slice(-40), { id: Date.now(), text: `${ts} [API DISPATCH] Email queued via Resend API -> Deals Audited: +1 | Client ROI: +$${revenue.toFixed(2)}`, type: 'success' }]);
+        
+        // Use a functional update to avoid stale settings in closure
+        setSettings(prevSettings => {
+          const newSettings = {
+            ...prevSettings,
+            dealsAudited: prevSettings.dealsAudited + 1,
+            emailsDispatched: prevSettings.emailsDispatched + 1,
+            calculatedRoi: prevSettings.calculatedRoi + revenue
+          };
+          localStorage.setItem('ecosystem_settings', JSON.stringify(newSettings));
+          return newSettings;
+        });
+      }
+      
+      step = (step + 1) % 4;
+    }, 3000);
+    
+    return () => clearInterval(interval);
+  }, [isWorkerActive, activeAgent]);
+
   const transitionProps = {
     initial: { opacity: 0, y: 15 },
     animate: { opacity: 1, y: 0 },
@@ -214,6 +267,11 @@ export default function App() {
                 onLaunchRevenueEngine={() => handleViewChange('revenue_engine')}
                 editingAgent={editingAgent}
                 onSaveProfile={handleSaveProfile}
+                isWorkerActive={isWorkerActive}
+                setIsWorkerActive={setIsWorkerActive}
+                workerLogs={workerLogs}
+                setWorkerLogs={setWorkerLogs}
+                activeAgent={activeAgent}
               />
             </motion.div>
           )}
@@ -227,7 +285,11 @@ export default function App() {
                 onEditPersona={() => {
                   if (activeAgent) handleEditProfile(activeAgent);
                   else handleCreateNewProfile();
-                }} 
+                }}
+                isWorkerActive={isWorkerActive}
+                setIsWorkerActive={setIsWorkerActive}
+                workerLogs={workerLogs}
+                setWorkerLogs={setWorkerLogs}
               />
             </motion.div>
           )}

@@ -1,19 +1,46 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AgentConfig } from '../types';
-import { Zap, Bot, MessageSquare, Settings2, BarChart3, AlertTriangle, Terminal, CheckCircle2, Copy, Download, RefreshCw, FileText, Mail, Send, Activity, Play, Square, DollarSign, X } from 'lucide-react';
+import { Zap, Bot, MessageSquare, Settings2, BarChart3, AlertTriangle, Terminal, CheckCircle2, Copy, Download, RefreshCw, FileText, Mail, Send, Activity, Play, Square, DollarSign, X, RotateCcw } from 'lucide-react';
 import { EcosystemSettings } from '../types';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, animate } from 'motion/react';
+
+function AnimatedNumber({ value, isCurrency = false, className = '' }: { value: number, isCurrency?: boolean, className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  
+  useEffect(() => {
+    const startValue = Number(ref.current?.getAttribute('data-value')) || 0;
+    const controls = animate(startValue, value, {
+      duration: 0.8,
+      ease: "easeOut",
+      onUpdate(v) {
+        if (ref.current) {
+          ref.current.textContent = isCurrency 
+            ? `$${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+            : Math.round(v).toLocaleString();
+        }
+      }
+    });
+    ref.current?.setAttribute('data-value', String(value));
+    return () => controls.stop();
+  }, [value, isCurrency]);
+
+  return <span ref={ref} data-value={value} className={className} />;
+}
 
 interface RevenueEngineProps {
   onEditPersona: () => void;
   activeAgent: AgentConfig | null;
   settings: EcosystemSettings;
   onUpdateSettings: (s: EcosystemSettings) => void;
+  isWorkerActive: boolean;
+  setIsWorkerActive: (v: boolean) => void;
+  workerLogs: {id: number, text: string, type: 'info'|'action'|'success'|'error'}[];
+  setWorkerLogs: (logs: {id: number, text: string, type: 'info'|'action'|'success'|'error'}[]) => void;
 }
 
 type TabType = 'analyzer' | 'outreach' | 'worker';
 
-export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSettings }: RevenueEngineProps) {
+export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSettings, isWorkerActive, setIsWorkerActive, workerLogs, setWorkerLogs }: RevenueEngineProps) {
   const [activeTab, setActiveTab] = useState<TabType>('analyzer');
   
   // Analyzer State
@@ -38,11 +65,6 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
   } | null>(null);
   const [lastGeneratedWith, setLastGeneratedWith] = useState<string | null>(null);
 
-  // Worker Logic
-  const [isWorkerActive, setIsWorkerActive] = useState(false);
-  const [workerLogs, setWorkerLogs] = useState<{id: number, text: string, type: 'info'|'action'|'success'|'error'}[]>([]);
-  const targetCompanyRef = useRef('Acme Corp');
-
   // Toast State
   const [toasts, setToasts] = useState<{id: number, title: string, message: string, type: 'success' | 'error'}[]>([]);
 
@@ -53,44 +75,6 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
       setToasts(prev => prev.filter(t => t.id !== id));
     }, 5000);
   };
-
-  useEffect(() => {
-    if (!isWorkerActive || !activeAgent) return;
-    
-    let step = 0;
-    const companies = ['Acme Corp', 'Globex', 'Soylent', 'Initech', 'Umbrella Corp'];
-    
-    const interval = setInterval(() => {
-      if (step === 0) {
-        targetCompanyRef.current = companies[Math.floor(Math.random() * companies.length)];
-        setWorkerLogs(prev => [...prev.slice(-40), { id: Date.now(), text: `[Worker: ${activeAgent.name}] Ingest Stage: Scanning CRM pipeline for ${targetCompanyRef.current}...`, type: 'info' }]);
-      } else if (step === 1) {
-        setWorkerLogs(prev => [...prev.slice(-40), { id: Date.now(), text: `-> Analyze Stage: Evaluating MEDDPICC health and intent signals.`, type: 'action' }]);
-      } else if (step === 2) {
-        if (Math.random() < 0.2) {
-          setWorkerLogs(prev => [...prev.slice(-40), { id: Date.now(), text: `[!] Critical Error: CRM Writeback failed (Rate Limit). Aborting cycle.`, type: 'error' }]);
-          addToast('Task Failed', 'CRM API rate limit exceeded during writeback.', 'error');
-          step = -1;
-        } else {
-          setWorkerLogs(prev => [...prev.slice(-40), { id: Date.now(), text: `-> Execute Stage: Drafting personalized outreach & flagging risks via crm_writeback.`, type: 'action' }]);
-        }
-      } else if (step === 3) {
-        const revenue = 15.00;
-        setWorkerLogs(prev => [...prev.slice(-40), { id: Date.now(), text: `-> Log Stage: Outreach queued. +$${revenue.toFixed(2)} billable value generated via stripe_billing_event.`, type: 'success' }]);
-        addToast('Agent Success', `Automated outreach queued for ${targetCompanyRef.current} (+$15.00)`, 'success');
-        onUpdateSettings({
-          ...settings,
-          dealsAudited: settings.dealsAudited + 1,
-          emailsDispatched: settings.emailsDispatched + 1,
-          calculatedRoi: settings.calculatedRoi + revenue
-        });
-      }
-      
-      step = (step + 1) % 4;
-    }, 3000);
-    
-    return () => clearInterval(interval);
-  }, [isWorkerActive, activeAgent, settings, onUpdateSettings]);
 
   // Analyzer Logic
   const handleAnalyze = () => {
@@ -265,7 +249,7 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
           <div className="bg-slate-900/50 border border-white/10 rounded-xl p-4 flex items-center justify-between backdrop-blur-sm shadow-lg">
             <div>
               <p className="text-slate-400 text-xs font-medium uppercase tracking-wider mb-1">Deals Audited</p>
-              <p className="text-2xl font-bold text-slate-100">{settings.dealsAudited.toLocaleString()}</p>
+              <AnimatedNumber value={settings.dealsAudited} className="text-2xl font-bold text-slate-100" />
             </div>
             <div className="h-10 w-10 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
               <BarChart3 className="h-5 w-5 text-emerald-400" />
@@ -274,7 +258,7 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
           <div className="bg-slate-900/50 border border-white/10 rounded-xl p-4 flex items-center justify-between backdrop-blur-sm shadow-lg">
             <div>
               <p className="text-slate-400 text-xs font-medium uppercase tracking-wider mb-1">Emails Dispatched</p>
-              <p className="text-2xl font-bold text-slate-100">{settings.emailsDispatched.toLocaleString()}</p>
+              <AnimatedNumber value={settings.emailsDispatched} className="text-2xl font-bold text-slate-100" />
             </div>
             <div className="h-10 w-10 rounded-full bg-blue-500/10 flex items-center justify-center border border-blue-500/20">
               <Mail className="h-5 w-5 text-blue-400" />
@@ -283,7 +267,7 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
           <div className="bg-indigo-900/40 border border-indigo-500/30 rounded-xl p-4 flex items-center justify-between backdrop-blur-sm shadow-lg">
             <div>
               <p className="text-indigo-300 text-xs font-medium uppercase tracking-wider mb-1">Calculated Client ROI</p>
-              <p className="text-2xl font-bold text-emerald-400">${settings.calculatedRoi.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+              <AnimatedNumber value={settings.calculatedRoi} isCurrency={true} className="text-2xl font-bold text-emerald-400" />
             </div>
             <div className="h-10 w-10 rounded-full bg-emerald-500/20 flex items-center justify-center border border-emerald-500/40">
               <DollarSign className="h-5 w-5 text-emerald-400" />
@@ -588,7 +572,7 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <span className={isWorkerActive ? 'text-emerald-400' : 'text-slate-400'}>
-                    {isWorkerActive ? 'System Active' : 'System Paused'}
+                    {isWorkerActive ? 'ACTIVE WORKER RUNNING' : 'System Paused'}
                   </span>
                 </div>
                 <motion.button
@@ -598,22 +582,30 @@ export function RevenueEngine({ onEditPersona, activeAgent, settings, onUpdateSe
                   disabled={!activeAgent}
                   className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold transition-all ${isWorkerActive ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30' : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.3)]'}`}
                 >
-                  {isWorkerActive ? <><Square className="h-4 w-4 fill-current" /> Halt Execution</> : <><Play className="h-4 w-4 fill-current" /> Engage Worker</>}
+                  {isWorkerActive ? <><Square className="h-4 w-4 fill-current" /> Pause Worker</> : <><Play className="h-4 w-4 fill-current" /> Engage Worker</>}
                 </motion.button>
               </div>
             </div>
             <div className="flex-1 p-6 bg-black/40 overflow-hidden flex flex-col">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-sm font-mono text-slate-500">Agent Revenue & Activity Terminal</h3>
-                {isWorkerActive && (
-                  <span className="flex items-center gap-2 text-xs font-mono text-emerald-500">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <div className="flex items-center gap-4">
+                  <button 
+                    onClick={() => setWorkerLogs([])}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-white/5"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Reset Terminal Stream
+                  </button>
+                  {isWorkerActive && (
+                    <span className="flex items-center gap-2 text-xs font-mono text-emerald-500 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span>
+                      </span>
+                      ● WORKER ACTIVE | EXECUTION STREAM LIVE
                     </span>
-                    Live Stream
-                  </span>
-                )}
+                  )}
+                </div>
               </div>
               <div className="flex-1 rounded-xl border border-white/10 bg-slate-950 p-4 font-mono text-sm overflow-y-auto space-y-2">
                 {workerLogs.length === 0 ? (

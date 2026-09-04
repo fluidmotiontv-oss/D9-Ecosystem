@@ -7,9 +7,14 @@ interface AegisGeneratorProps {
   onLaunchRevenueEngine: () => void;
   editingAgent: AgentConfig | null;
   onSaveProfile: (agent: AgentConfig) => void;
+  isWorkerActive: boolean;
+  setIsWorkerActive: (v: boolean) => void;
+  workerLogs: {id: number, text: string, type: 'info'|'action'|'success'|'error'}[];
+  setWorkerLogs: (logs: {id: number, text: string, type: 'info'|'action'|'success'|'error'}[]) => void;
+  activeAgent: AgentConfig | null;
 }
 
-export function AegisGenerator({ onLaunchRevenueEngine, editingAgent, onSaveProfile }: AegisGeneratorProps) {
+export function AegisGenerator({ onLaunchRevenueEngine, editingAgent, onSaveProfile, isWorkerActive, activeAgent }: AegisGeneratorProps) {
   const [agent, setAgent] = useState<Partial<AgentConfig>>({
     name: '',
     systemPrompt: '',
@@ -317,9 +322,19 @@ export function AegisGenerator({ onLaunchRevenueEngine, editingAgent, onSaveProf
                  <span>Target:</span>
                  <span>RevenueEngine Copilot</span>
                </div>
-               <div className="flex justify-between">
-                 <span>State Sync:</span>
-                 <span>localStorage (Cross-App)</span>
+               <div className="flex justify-between items-center">
+                 <span>Worker Loop:</span>
+                 {isWorkerActive ? (
+                   <span className="flex items-center gap-2 text-emerald-400">
+                     <span className="relative flex h-1.5 w-1.5">
+                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                       <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+                     </span>
+                     Active ({activeAgent?.name || 'Unknown'})
+                   </span>
+                 ) : (
+                   <span className="text-slate-400">Paused</span>
+                 )}
                </div>
              </div>
           </div>
